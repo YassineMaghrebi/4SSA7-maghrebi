@@ -7,18 +7,13 @@ pipeline {
         timeout(time: 30, unit: 'MINUTES')
     }
     parameters {
-        string(name: 'GIT_URL', defaultValue: 'file:///mnt/c/Users/magya/Desktop/4SSA7-maghrebi', description: 'Student Git repository: local Git is the default; use your authorized GitHub repository URL when available.')
+        string(name: 'GIT_URL', defaultValue: 'file:///var/lib/jenkins/local-scm/4SSA7-maghrebi.git', description: 'Student Git repository: local Git is the default; use your authorized GitHub repository URL when available.')
     }
     stages {
         stage('Git - checkout') {
             steps {
                 deleteDir()
                 sh '''
-                    export GIT_CONFIG_COUNT=2
-                    export GIT_CONFIG_KEY_0=safe.directory
-                    export GIT_CONFIG_VALUE_0=/mnt/c/Users/magya/Desktop/4SSA7-maghrebi
-                    export GIT_CONFIG_KEY_1=safe.directory
-                    export GIT_CONFIG_VALUE_1=/mnt/c/Users/magya/Desktop/4SSA7-maghrebi/.git
                     git clone --branch main --depth 1 "$GIT_URL" .
                     git log -1 --oneline
                 '''
