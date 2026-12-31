@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Gestion Projets
+    folder: DevOps 4SSA7
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

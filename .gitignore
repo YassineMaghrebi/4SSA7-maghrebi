@@ -1,0 +1,5 @@
+.env
+*.log
+evidence/
+.local/
+*.secret
