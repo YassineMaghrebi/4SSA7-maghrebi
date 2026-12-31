@@ -30,6 +30,7 @@ if(-not $active){
   $keep.Id | Set-Content $pidFile
 }
 wsl.exe -d Ubuntu-22.04 -u root -- systemctl start jenkins
+if(Test-Path (Join-Path $PSScriptRoot ".local/windows-agent.secret")){& (Join-Path $PSScriptRoot "Start-JenkinsAgent.ps1")}
 & $d compose up -d --no-build
 if($LASTEXITCODE -ne 0){Write-Host 'First run: docker compose up -d --build';exit 1}
 & $d compose ps

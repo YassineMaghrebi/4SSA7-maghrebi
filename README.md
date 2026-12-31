@@ -25,7 +25,7 @@ GitHub → Jenkins → Maven (compile, test, verify, package + JaCoCo) → Sonar
 6. Le pipeline échoue réellement si les tests ou le Quality Gate échouent; il ne déploie pas une version rejetée.
 7. Arrêt sans perte de données : `Stop-Lab.bat`. Les volumes MySQL/Sonar/Grafana/Prometheus sont conservés.
 
-La version Angular 22 requiert Node 24.15+ (la machine de l'étudiant utilise une distribution Node portable dans le dossier ignoré `.local`). Le script Windows CI est conçu pour Jenkins sous WSL, qui utilise Docker Desktop via l'interopérabilité Windows. Sur un autre poste, ajuster les chemins dans Jenkinsfile et ci/run-stage.ps1 ou construire avec les Dockerfiles multi-stage.
+La version Angular 22 requiert Node 24.15+ (la machine de l'étudiant utilise une distribution Node portable dans le dossier ignoré `.local`). Le contrôleur Jenkins fonctionne sous Ubuntu WSL; le job utilise un agent Windows dédié (label windows-devops) connecté par WebSocket local. Cet agent utilise Java, Maven Wrapper, Node portable et Docker Desktop. Sur un autre poste, configurer un agent Windows et adapter ci/run-stage.ps1.
 
 ## Tests et vérifications manuelles
 

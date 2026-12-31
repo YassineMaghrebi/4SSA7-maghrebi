@@ -11,3 +11,9 @@ if(Test-Path $pidFile){
     Stop-Process -Id $pidValue -ErrorAction SilentlyContinue
   }
 }
+$agentPidFile=Join-Path $PSScriptRoot '.local/jenkins-agent.pid'
+if(Test-Path $agentPidFile){
+ $agentPid=[int](Get-Content $agentPidFile);$ap=Get-CimInstance Win32_Process -Filter "ProcessId=$agentPid" -ErrorAction SilentlyContinue
+ $jar=Join-Path $PSScriptRoot '.local/jenkins-agent.jar'
+ if($ap.Name -eq 'java.exe' -and $ap.CommandLine -like "*$jar*"){Stop-Process -Id $agentPid -ErrorAction SilentlyContinue}
+}
