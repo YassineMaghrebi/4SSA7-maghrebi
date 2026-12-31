@@ -14,9 +14,11 @@ pipeline {
             steps {
                 deleteDir()
                 sh '''
-                    export GIT_CONFIG_COUNT=1
+                    export GIT_CONFIG_COUNT=2
                     export GIT_CONFIG_KEY_0=safe.directory
                     export GIT_CONFIG_VALUE_0=/mnt/c/Users/magya/Desktop/4SSA7-maghrebi
+                    export GIT_CONFIG_KEY_1=safe.directory
+                    export GIT_CONFIG_VALUE_1=/mnt/c/Users/magya/Desktop/4SSA7-maghrebi/.git
                     git clone --branch main --depth 1 "$GIT_URL" .
                     git log -1 --oneline
                 '''
