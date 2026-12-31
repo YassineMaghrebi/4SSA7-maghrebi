@@ -14,10 +14,8 @@ pipeline {
         stage('Git - checkout') {
             steps {
                 deleteDir()
-                sh '''
-                    git clone --branch main --depth 1 "$GIT_URL" .
-                    git log -1 --oneline
-                '''
+                checkout scm
+                sh 'git log -1 --oneline'
             }
         }
         stage('Maven - clean compile') {
