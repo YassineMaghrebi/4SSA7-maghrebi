@@ -3,3 +3,5 @@
 evidence/
 .local/
 *.secret
+.sonar/
+.scannerwork/
