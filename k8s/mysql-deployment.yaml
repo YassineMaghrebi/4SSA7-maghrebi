@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: gestion-mysql-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes: [ReadWriteOnce]
+  storageClassName: gestion-manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /data/mysql-gestion-4ssa7
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: devops
+spec:
+  storageClassName: gestion-manual
+  volumeName: gestion-mysql-pv
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: devops
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: mysql}
+  template:
+    metadata:
+      labels: {app: mysql}
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports: [{containerPort: 3306}]
+          envFrom:
+            - secretRef: {name: mysql-secret}
+          volumeMounts:
+            - {name: mysql-data, mountPath: /var/lib/mysql}
+          readinessProbe:
+            exec:
+              command: ["mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim: {claimName: mysql-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-service
+  namespace: devops
+spec:
+  selector: {app: mysql}
+  ports: [{port: 3306, targetPort: 3306}]
+  type: ClusterIP

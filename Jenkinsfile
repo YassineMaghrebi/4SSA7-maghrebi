@@ -7,7 +7,7 @@ pipeline {
         timeout(time: 30, unit: 'MINUTES')
     }
     parameters {
-        string(name: 'GIT_URL', defaultValue: 'file:///var/lib/jenkins/local-scm/4SSA7-maghrebi.git', description: 'Student Git repository: local Git is the default; use your authorized GitHub repository URL when available.')
+        string(name: 'GIT_URL', defaultValue: 'https://github.com/YassineMaghrebi/4SSA7-maghrebi.git', description: 'Student GitHub repository; the synchronized private local Git remote is an offline alternative.')
     }
     stages {
         stage('Git - checkout') {
