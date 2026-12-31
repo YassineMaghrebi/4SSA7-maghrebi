@@ -16,7 +16,7 @@ switch($Stage){
     if(-not $env:SONAR_TOKEN){throw 'Configure Jenkins credential devops-sonar-token first.'}
     Set-Location (Join-Path $repo backend)
     $env:SONAR_HOST_URL='http://localhost:9000'
-    & .\mvnw.cmd -B sonar:sonar '-Dsonar.projectKey=4SSA7-maghrebi' '-Dsonar.projectName=4SSA7-maghrebi' '-Dsonar.host.url=http://localhost:9000' '-Dsonar.qualitygate.wait=true' '-Dsonar.qualitygate.timeout=300'
+    & .\mvnw.cmd -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar '-Dsonar.projectKey=4SSA7-maghrebi' '-Dsonar.projectName=4SSA7-maghrebi' '-Dsonar.host.url=http://localhost:9000' '-Dsonar.qualitygate.wait=true' '-Dsonar.qualitygate.timeout=300'
     Assert-Exit SonarQube
   }
   'Package' { Set-Location (Join-Path $repo backend); & .\mvnw.cmd -B package -DskipTests; Assert-Exit Package }
