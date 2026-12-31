@@ -17,7 +17,19 @@ if(-not (Test-Path .env)){
 }
 & $d desktop start --timeout 120
 if($LASTEXITCODE -ne 0){throw 'Docker Desktop failed to start'}
-wsl.exe -d Ubuntu-22.04 -- true
+[IO.Directory]::CreateDirectory((Join-Path $PSScriptRoot '.local')) | Out-Null
+$pidFile = Join-Path $PSScriptRoot '.local/jenkins-wsl.pid'
+$active = $null
+if(Test-Path $pidFile){
+  $pidValue = [int](Get-Content $pidFile -ErrorAction SilentlyContinue)
+  $active = Get-CimInstance Win32_Process -Filter "ProcessId=$pidValue" -ErrorAction SilentlyContinue
+  if($active.Name -ne 'wsl.exe' -or $active.CommandLine -notmatch 'Ubuntu-22.04.*sleep infinity'){ $active=$null }
+}
+if(-not $active){
+  $keep = Start-Process -FilePath "$env:WINDIR\System32\wsl.exe" -ArgumentList @('-d','Ubuntu-22.04','--','sleep','infinity') -WindowStyle Hidden -PassThru
+  $keep.Id | Set-Content $pidFile
+}
+wsl.exe -d Ubuntu-22.04 -u root -- systemctl start jenkins
 & $d compose up -d --no-build
 if($LASTEXITCODE -ne 0){Write-Host 'First run: docker compose up -d --build';exit 1}
 & $d compose ps

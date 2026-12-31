@@ -2,6 +2,9 @@ package tn.esprit.backend.controller;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import tn.esprit.backend.controller.ApiRequests.EquipeRequest;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.service.IEquipeService;
 
@@ -10,19 +13,26 @@ import java.util.List;
 @RestController
 @RequestMapping("/equipe")
 @AllArgsConstructor
-@CrossOrigin("*")
 public class EquipeController {
 
     IEquipeService equipeService;
 
     @PostMapping("/add")
-    public Equipe addEquipe(@RequestBody Equipe equipe) {
-        return equipeService.addEquipe(equipe);
+    public Equipe addEquipe(@RequestBody EquipeRequest request) {
+        Equipe entity = new Equipe();
+        entity.setNom(request.nom());
+        entity.setSpecialite(request.specialite());
+        return equipeService.addEquipe(entity);
     }
 
     @PutMapping("/update")
-    public Equipe updateEquipe(@RequestBody Equipe equipe) {
-        return equipeService.updateEquipe(equipe);
+    public Equipe updateEquipe(@RequestBody EquipeRequest request) {
+        if (request.id() == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ID required");
+        Equipe entity = equipeService.getEquipeById(request.id());
+        if (entity == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found");
+        entity.setNom(request.nom());
+        entity.setSpecialite(request.specialite());
+        return equipeService.updateEquipe(entity);
     }
 
     @DeleteMapping("/delete/{id}")
